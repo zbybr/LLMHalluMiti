@@ -94,7 +94,13 @@ class LegacyEntrypointTests(unittest.TestCase):
         old_argv = sys.argv[:]
         old_path = sys.path[:]
         try:
-            with mock.patch.dict(sys.modules, dependency_stubs()):
+            with (
+                mock.patch.dict(sys.modules, dependency_stubs()),
+                mock.patch("common.config.read_env", return_value={
+                    "OPENAI_API_KEY": "offline-test",
+                    "OPENAI_BASE_URL": "https://example.invalid/v1",
+                }),
+            ):
                 for script in scripts:
                     with self.subTest(script=str(script.relative_to(ROOT))):
                         sys.argv = [str(script), "--help"]

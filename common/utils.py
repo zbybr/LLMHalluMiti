@@ -1,12 +1,17 @@
+from functools import lru_cache
+
 try:
     import tiktoken
 except ImportError:  # Token accounting must not make the experiment unrunnable.
     tiktoken = None
 
 
-encoding = tiktoken.get_encoding("cl100k_base") if tiktoken else None
+@lru_cache(maxsize=1)
+def _encoding():
+    return tiktoken.get_encoding("cl100k_base") if tiktoken else None
 
 def num_tokens_from_string(s):
+    encoding = _encoding()
     if encoding is not None:
         return len(encoding.encode(s))
     return max(1, len(s) // 4)

@@ -29,6 +29,12 @@ MODEL_SPECS = {
     ),
 }
 
+# The revision panel is separate from the legacy launchers and saved results.
+TOSEM_MODEL_IDS = {
+    "claude-sonnet-4.5": "claude-sonnet-4-5-20250929",
+    **{key: MODEL_SPECS[key].model for key in ("gpt-5", "gemini", "qwen3")},
+}
+
 
 def spec_for_directory(directory: str) -> ModelSpec:
     try:

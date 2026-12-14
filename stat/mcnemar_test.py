@@ -270,9 +270,13 @@ def infer_result_columns(path: Path) -> dict[str, str]:
         final_candidates = sorted(
             header for header in headers if header.endswith("_final_pass")
         )
+        if not final_candidates:
+            final_candidates = sorted(
+                header for header in headers if header.endswith("_pass") and header != "base_pass"
+            )
         if len(final_candidates) != 1:
             raise ValueError(
-                f"expected exactly one *_final_pass column in {path}, found "
+                f"expected exactly one final pass column in {path}, found "
                 f"{final_candidates}"
             )
         return {

@@ -264,7 +264,7 @@ def behavioral_signature(code: str, entry_point: str,
 
 
 def majority_vote(candidates: list, entry_point: str,
-                  call_args_list: list, exec_timeout: float) -> tuple:
+                  call_args_list: list, exec_timeout: float, rng=None) -> tuple:
     """
     Multi-path majority voting via behavioral consistency (DrHall Section 3.6).
 
@@ -302,8 +302,9 @@ def majority_vote(candidates: list, entry_point: str,
 
     max_size     = max(len(idxs) for idxs in pool.values())
     top_clusters = [idxs for idxs in pool.values() if len(idxs) == max_size]
-    chosen_cluster = random.choice(top_clusters)
-    chosen_idx     = random.choice(chosen_cluster)
+    rng = random if rng is None else rng
+    chosen_cluster = rng.choice(top_clusters)
+    chosen_idx     = rng.choice(chosen_cluster)
 
     cluster_sizes = sorted((len(v) for v in clusters.values()), reverse=True)
     return candidates[chosen_idx], signatures, cluster_sizes
@@ -315,7 +316,7 @@ def majority_vote(candidates: list, entry_point: str,
 
 def run_pipeline(input_path: str, output_path: str, model_key: str,
                  k: int = 5, n_inputs: int = 5,
-                 exec_timeout: float = 10.0) -> None:
+                 exec_timeout: float = 10.0, seed: int | None = None) -> None:
     """
     DrHall ECMR3 repair pipeline for LeetCode (ORACLE-FREE).
 
@@ -391,8 +392,9 @@ def run_pipeline(input_path: str, output_path: str, model_key: str,
         total_tokens += tok3
 
         # Stage 3b — behavioral-consistency vote (oracle-free)
+        rng = random.Random(f"{seed}:{task_id}") if seed is not None else None
         final_answer, signatures, cluster_sizes = majority_vote(
-            candidates, entry_point, voting_inputs, exec_timeout
+            candidates, entry_point, voting_inputs, exec_timeout, rng
         )
 
         elapsed = round(time.time() - t0, 2)
